@@ -1,4 +1,3 @@
-
 // import 'package:flutter/material.dart';
 
 // import 'patients_screen.dart';
@@ -8,6 +7,8 @@
 // import 'staff_screen.dart';
 // import 'billing_screen.dart';
 // import 'reports_screen.dart';
+// import 'notifications_screen.dart';
+// import 'documents_screen.dart';
 
 // class DashboardScreen extends StatelessWidget {
 //   const DashboardScreen({super.key});
@@ -48,6 +49,11 @@
 //       'icon': Icons.bar_chart_outlined,
 //       'color': Color(0xFF00BCD4),
 //     },
+//     {
+//       'title': 'Documents',
+//       'icon': Icons.folder_open_outlined,
+//       'color': Color(0xFFFF4081),
+//     },
 //   ];
 
 //   void openModule(BuildContext context, int index) {
@@ -59,6 +65,7 @@
 //       const StaffScreen(),
 //       const BillingScreen(),
 //       const ReportsScreen(),
+//       const DocumentsScreen(),
 //     ];
 
 //     Navigator.push(
@@ -69,21 +76,68 @@
 //     );
 //   }
 
+//   void openNotifications(BuildContext context) {
+//     Navigator.push(
+//       context,
+//       MaterialPageRoute(
+//         builder: (context) => const NotificationsScreen(),
+//       ),
+//     );
+//   }
+
 //   @override
 //   Widget build(BuildContext context) {
 //     return Scaffold(
+//       backgroundColor: const Color(0xFF080808),
+
 //       appBar: AppBar(
 //         title: const Text(
 //           'N Hospital',
-//           style: TextStyle(fontWeight: FontWeight.bold),
+//           style: TextStyle(
+//             fontWeight: FontWeight.bold,
+//           ),
 //         ),
 //         backgroundColor: const Color(0xFF151515),
+
 //         actions: [
-//           IconButton(
-//             icon: const Icon(Icons.notifications_outlined),
-//             onPressed: () {},
+//           Stack(
+//             clipBehavior: Clip.none,
+//             children: [
+//               IconButton(
+//                 tooltip: 'Notifications',
+//                 icon: const Icon(
+//                   Icons.notifications_outlined,
+//                   size: 27,
+//                 ),
+//                 onPressed: () {
+//                   openNotifications(context);
+//                 },
+//               ),
+
+//               Positioned(
+//                 right: 8,
+//                 top: 7,
+//                 child: Container(
+//                   padding: const EdgeInsets.all(4),
+//                   decoration: const BoxDecoration(
+//                     color: Color(0xFFE50914),
+//                     shape: BoxShape.circle,
+//                   ),
+//                   child: const Text(
+//                     '2',
+//                     style: TextStyle(
+//                       fontSize: 9,
+//                       color: Colors.white,
+//                       fontWeight: FontWeight.bold,
+//                     ),
+//                   ),
+//                 ),
+//               ),
+//             ],
 //           ),
+
 //           IconButton(
+//             tooltip: 'Logout',
 //             icon: const Icon(Icons.logout),
 //             onPressed: () {
 //               Navigator.pushNamedAndRemoveUntil(
@@ -99,6 +153,7 @@
 //       body: SafeArea(
 //         child: SingleChildScrollView(
 //           padding: const EdgeInsets.all(20),
+
 //           child: Column(
 //             crossAxisAlignment: CrossAxisAlignment.start,
 //             children: [
@@ -114,7 +169,9 @@
 
 //               const Text(
 //                 'Manage your hospital activities easily.',
-//                 style: TextStyle(color: Colors.white70),
+//                 style: TextStyle(
+//                   color: Colors.white70,
+//                 ),
 //               ),
 
 //               const SizedBox(height: 25),
@@ -127,7 +184,9 @@
 //                     Icons.people,
 //                     const Color(0xFF2979FF),
 //                   ),
+
 //                   const SizedBox(width: 12),
+
 //                   _buildSummaryCard(
 //                     'Doctors',
 //                     '18',
@@ -147,7 +206,9 @@
 //                     Icons.calendar_month,
 //                     const Color(0xFF00BFA5),
 //                   ),
+
 //                   const SizedBox(width: 12),
+
 //                   _buildSummaryCard(
 //                     'Departments',
 //                     '8',
@@ -173,6 +234,7 @@
 //                 shrinkWrap: true,
 //                 physics: const NeverScrollableScrollPhysics(),
 //                 itemCount: modules.length,
+
 //                 gridDelegate:
 //                     const SliverGridDelegateWithFixedCrossAxisCount(
 //                   crossAxisCount: 2,
@@ -180,6 +242,7 @@
 //                   mainAxisSpacing: 14,
 //                   childAspectRatio: 1.3,
 //                 ),
+
 //                 itemBuilder: (context, index) {
 //                   final module = modules[index];
 
@@ -188,12 +251,18 @@
 //                       color: const Color(0xFF151515),
 //                       borderRadius: BorderRadius.circular(15),
 //                       border: Border.all(
-//                         color: (module['color'] as Color).withOpacity(0.5),
+//                         color: (module['color'] as Color)
+//                             .withValues(alpha: 0.5),
 //                       ),
 //                     ),
+
 //                     child: InkWell(
 //                       borderRadius: BorderRadius.circular(15),
-//                       onTap: () => openModule(context, index),
+
+//                       onTap: () {
+//                         openModule(context, index);
+//                       },
+
 //                       child: Column(
 //                         mainAxisAlignment: MainAxisAlignment.center,
 //                         children: [
@@ -234,15 +303,23 @@
 //     return Expanded(
 //       child: Container(
 //         padding: const EdgeInsets.all(16),
+
 //         decoration: BoxDecoration(
 //           color: const Color(0xFF151515),
 //           borderRadius: BorderRadius.circular(14),
 //         ),
+
 //         child: Column(
 //           crossAxisAlignment: CrossAxisAlignment.start,
 //           children: [
-//             Icon(icon, color: color, size: 28),
+//             Icon(
+//               icon,
+//               color: color,
+//               size: 28,
+//             ),
+
 //             const SizedBox(height: 12),
+
 //             Text(
 //               count,
 //               style: const TextStyle(
@@ -250,9 +327,12 @@
 //                 fontWeight: FontWeight.bold,
 //               ),
 //             ),
+
 //             Text(
 //               title,
-//               style: const TextStyle(color: Colors.white70),
+//               style: const TextStyle(
+//                 color: Colors.white70,
+//               ),
 //             ),
 //           ],
 //         ),
@@ -260,34 +340,6 @@
 //     );
 //   }
 // }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 import 'package:flutter/material.dart';
@@ -300,11 +352,13 @@ import 'staff_screen.dart';
 import 'billing_screen.dart';
 import 'reports_screen.dart';
 import 'notifications_screen.dart';
+import 'documents_screen.dart';
+import 'live_stats_card.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
-  final List<Map<String, dynamic>> modules = const [
+  static const List<Map<String, dynamic>> modules = [
     {
       'title': 'Patients',
       'icon': Icons.people_alt_outlined,
@@ -340,6 +394,16 @@ class DashboardScreen extends StatelessWidget {
       'icon': Icons.bar_chart_outlined,
       'color': Color(0xFF00BCD4),
     },
+    {
+      'title': 'Documents',
+      'icon': Icons.folder_open_outlined,
+      'color': Color(0xFFFF4081),
+    },
+    {
+      'title': 'Live Statistics',
+      'icon': Icons.analytics_outlined,
+      'color': Color(0xFF03A9F4),
+    },
   ];
 
   void openModule(BuildContext context, int index) {
@@ -351,12 +415,14 @@ class DashboardScreen extends StatelessWidget {
       const StaffScreen(),
       const BillingScreen(),
       const ReportsScreen(),
+      const DocumentsScreen(),
+      const LiveStatisticsScreen(),
     ];
 
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => screens[index],
+        builder: (_) => screens[index],
       ),
     );
   }
@@ -365,7 +431,7 @@ class DashboardScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const NotificationsScreen(),
+        builder: (_) => const NotificationsScreen(),
       ),
     );
   }
@@ -376,6 +442,7 @@ class DashboardScreen extends StatelessWidget {
       backgroundColor: const Color(0xFF080808),
 
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: const Text(
           'N Hospital',
           style: TextStyle(
@@ -383,46 +450,13 @@ class DashboardScreen extends StatelessWidget {
           ),
         ),
         backgroundColor: const Color(0xFF151515),
-
+        foregroundColor: Colors.white,
         actions: [
-          // Notification Bell with Red Badge
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              IconButton(
-                tooltip: 'Notifications',
-                icon: const Icon(
-                  Icons.notifications_outlined,
-                  size: 27,
-                ),
-                onPressed: () {
-                  openNotifications(context);
-                },
-              ),
-
-              Positioned(
-                right: 8,
-                top: 7,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFE50914),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Text(
-                    '2',
-                    style: TextStyle(
-                      fontSize: 9,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          IconButton(
+            tooltip: 'Notifications',
+            onPressed: () => openNotifications(context),
+            icon: const Icon(Icons.notifications_outlined),
           ),
-
-          // Logout Button
           IconButton(
             tooltip: 'Logout',
             icon: const Icon(Icons.logout),
@@ -440,7 +474,6 @@ class DashboardScreen extends StatelessWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
-
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -449,6 +482,7 @@ class DashboardScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 25,
                   fontWeight: FontWeight.bold,
+                  color: Colors.white,
                 ),
               ),
 
@@ -456,14 +490,11 @@ class DashboardScreen extends StatelessWidget {
 
               const Text(
                 'Manage your hospital activities easily.',
-                style: TextStyle(
-                  color: Colors.white70,
-                ),
+                style: TextStyle(color: Colors.white70),
               ),
 
               const SizedBox(height: 25),
 
-              // Summary Cards
               Row(
                 children: [
                   _buildSummaryCard(
@@ -472,9 +503,7 @@ class DashboardScreen extends StatelessWidget {
                     Icons.people,
                     const Color(0xFF2979FF),
                   ),
-
                   const SizedBox(width: 12),
-
                   _buildSummaryCard(
                     'Doctors',
                     '18',
@@ -494,9 +523,7 @@ class DashboardScreen extends StatelessWidget {
                     Icons.calendar_month,
                     const Color(0xFF00BFA5),
                   ),
-
                   const SizedBox(width: 12),
-
                   _buildSummaryCard(
                     'Departments',
                     '8',
@@ -513,66 +540,71 @@ class DashboardScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
+                  color: Colors.white,
                 ),
               ),
 
               const SizedBox(height: 15),
 
-              // Management Modules
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: modules.length,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth;
 
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 1.3,
-                ),
+                  final columns = width >= 900
+                      ? 4
+                      : width >= 600
+                          ? 3
+                          : 2;
 
-                itemBuilder: (context, index) {
-                  final module = modules[index];
-
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF151515),
-                      borderRadius: BorderRadius.circular(15),
-                      border: Border.all(
-                        color: (module['color'] as Color)
-                            .withValues(alpha: 0.5),
-                      ),
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: modules.length,
+                    gridDelegate:
+                        SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                      childAspectRatio: 1.3,
                     ),
+                    itemBuilder: (context, index) {
+                      final module = modules[index];
+                      final color = module['color'] as Color;
 
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(15),
-
-                      onTap: () {
-                        openModule(context, index);
-                      },
-
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            module['icon'] as IconData,
-                            color: module['color'] as Color,
-                            size: 38,
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF151515),
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: color.withValues(alpha: 0.5),
                           ),
-
-                          const SizedBox(height: 12),
-
-                          Text(
-                            module['title'] as String,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(15),
+                          onTap: () => openModule(context, index),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                module['icon'] as IconData,
+                                color: color,
+                                size: 38,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                module['title'] as String,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),
@@ -592,36 +624,26 @@ class DashboardScreen extends StatelessWidget {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
-
         decoration: BoxDecoration(
           color: const Color(0xFF151515),
           borderRadius: BorderRadius.circular(14),
         ),
-
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              icon,
-              color: color,
-              size: 28,
-            ),
-
+            Icon(icon, color: color, size: 28),
             const SizedBox(height: 12),
-
             Text(
               count,
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
+                color: Colors.white,
               ),
             ),
-
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white70,
-              ),
+              style: const TextStyle(color: Colors.white70),
             ),
           ],
         ),

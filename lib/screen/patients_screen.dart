@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class PatientsScreen extends StatefulWidget {
   const PatientsScreen({super.key});
@@ -9,218 +9,218 @@ class PatientsScreen extends StatefulWidget {
 }
 
 class _PatientsScreenState extends State<PatientsScreen> {
-  final TextEditingController searchController = TextEditingController();
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
+  final TextEditingController ageController = TextEditingController();
 
-  final List<Map<String, String>> patients = [
-    {
-      'name': 'Rahul Sharma',
-      'id': 'P001',
-      'age': '28',
-      'gender': 'Male',
-      'phone': '9876543210',
-    },
-    {
-      'name': 'Priya Singh',
-      'id': 'P002',
-      'age': '24',
-      'gender': 'Female',
-      'phone': '9876543211',
-    },
-    {
-      'name': 'Amit Kumar',
-      'id': 'P003',
-      'age': '35',
-      'gender': 'Male',
-      'phone': '9876543212',
-    },
-  ];
+  String gender = 'Male';
+
+  final CollectionReference patients =
+      FirebaseFirestore.instance.collection('patients');
+
+  Future<void> addPatient() async {
+    if (nameController.text.trim().isEmpty ||
+        emailController.text.trim().isEmpty ||
+        phoneController.text.trim().isEmpty ||
+        ageController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill all fields')),
+      );
+      return;
+    }
+
+    try {
+      await patients.add({
+        'name': nameController.text.trim(),
+        'email': emailController.text.trim(),
+        'phone': phoneController.text.trim(),
+        'age': ageController.text.trim(),
+        'gender': gender,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      nameController.clear();
+      emailController.clear();
+      phoneController.clear();
+      ageController.clear();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Patient added successfully')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
+  }
+
+  Future<void> deletePatient(String id) async {
+    await patients.doc(id).delete();
+  }
 
   @override
   void dispose() {
-    searchController.dispose();
+    nameController.dispose();
+    emailController.dispose();
+    phoneController.dispose();
+    ageController.dispose();
     super.dispose();
-  }
-
-  void addPatient() {
-    final nameController = TextEditingController();
-    final ageController = TextEditingController();
-    final phoneController = TextEditingController();
-    String gender = 'Male';
-
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              backgroundColor: const Color(0xFF151515),
-              title: const Text('Add New Patient'),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: nameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Patient Name',
-                      ),
-                    ),
-                    TextField(
-                      controller: ageController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Age',
-                      ),
-                    ),
-                    TextField(
-                      controller: phoneController,
-                      keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(
-                        labelText: 'Phone Number',
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    DropdownButtonFormField<String>(
-                      value: gender,
-                      decoration: const InputDecoration(
-                        labelText: 'Gender',
-                      ),
-                      items: ['Male', 'Female', 'Other']
-                          .map(
-                            (value) => DropdownMenuItem(
-                              value: value,
-                              child: Text(value),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setDialogState(() => gender = value);
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    if (nameController.text.trim().isEmpty ||
-                        ageController.text.trim().isEmpty ||
-                        phoneController.text.trim().isEmpty) {
-                      ScaffoldMessenger.of(this.context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Please fill all fields'),
-                        ),
-                      );
-                      return;
-                    }
-
-                    setState(() {
-                      patients.add({
-                        'name': nameController.text.trim(),
-                        'id': 'P${(patients.length + 1).toString().padLeft(3, '0')}',
-                        'age': ageController.text.trim(),
-                        'gender': gender,
-                        'phone': phoneController.text.trim(),
-                      });
-                    });
-
-                    Navigator.pop(dialogContext);
-                    nameController.dispose();
-                    ageController.dispose();
-                    phoneController.dispose();
-                  },
-                  child: const Text('Save Patient'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final filteredPatients = patients.where((patient) {
-      return patient['name']!
-              .toLowerCase()
-              .contains(searchController.text.toLowerCase()) ||
-          patient['id']!.toLowerCase().contains(
-                searchController.text.toLowerCase(),
-              );
-    }).toList();
-
     return Scaffold(
+      backgroundColor: const Color(0xFF080808),
       appBar: AppBar(
         title: const Text('Patients'),
-        backgroundColor: const Color(0xFF151515),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: addPatient,
-        backgroundColor: const Color(0xFFE50914),
-        icon: const Icon(Icons.person_add),
-        label: const Text('Add Patient'),
+        backgroundColor: const Color(0xFF080808),
+        foregroundColor: Colors.white,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            TextField(
-              controller: searchController,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                hintText: 'Search patient by name or ID',
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
             Expanded(
-              child: filteredPatients.isEmpty
-                  ? const Center(
-                      child: Text('No patients found'),
-                    )
-                  : ListView.builder(
-                      itemCount: filteredPatients.length,
-                      itemBuilder: (context, index) {
-                        final patient = filteredPatients[index];
-
-                        return Card(
-                          color: const Color(0xFF151515),
-                          margin: const EdgeInsets.only(bottom: 12),
-                          child: ListTile(
-                            leading: const CircleAvatar(
-                              backgroundColor: Color(0xFF2979FF),
-                              child: Icon(
-                                Icons.person,
-                                color: Colors.white,
-                              ),
-                            ),
-                            title: Text(
-                              patient['name']!,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            subtitle: Text(
-                              'ID: ${patient['id']}  •  Age: ${patient['age']}  •  ${patient['gender']}\nPhone: ${patient['phone']}',
-                            ),
-                            isThreeLine: true,
-                          ),
-                        );
-                      },
+              child: ListView(
+                children: [
+                  field('Patient Name', nameController),
+                  field('Email', emailController),
+                  field('Phone', phoneController),
+                  field('Age', ageController),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    initialValue: gender,
+                    dropdownColor: const Color(0xFF222222),
+                    style: const TextStyle(color: Colors.white),
+                    decoration: inputDecoration('Gender'),
+                    items: ['Male', 'Female', 'Other']
+                        .map((g) => DropdownMenuItem(
+                              value: g,
+                              child: Text(g),
+                            ))
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() {
+                          gender = value;
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: addPatient,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.redAccent,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.all(16),
                     ),
+                    child: const Text('Add Patient'),
+                  ),
+                  const SizedBox(height: 25),
+                  const Text(
+                    'Patient Records',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  StreamBuilder<QuerySnapshot>(
+                    stream: patients.orderBy('createdAt', descending: true).snapshots(),
+                    builder: (context, snapshot) {
+                      if (snapshot.hasError) {
+                        return Text(
+                          'Error: ${snapshot.error}',
+                          style: const TextStyle(color: Colors.red),
+                        );
+                      }
+
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(
+                          child: CircularProgressIndicator(),
+                        );
+                      }
+
+                      final data = snapshot.data!.docs;
+
+                      if (data.isEmpty) {
+                        return const Text(
+                          'No patients added yet',
+                          style: TextStyle(color: Colors.white70),
+                        );
+                      }
+
+                      return Column(
+                        children: data.map((doc) {
+                          final patient =
+                              doc.data() as Map<String, dynamic>;
+
+                          return Card(
+                            color: const Color(0xFF181818),
+                            margin: const EdgeInsets.symmetric(vertical: 8),
+                            child: ListTile(
+                              title: Text(
+                                patient['name'] ?? '',
+                                style: const TextStyle(color: Colors.white),
+                              ),
+                              subtitle: Text(
+                                '${patient['email']} | ${patient['phone']} | Age: ${patient['age']} | ${patient['gender']}',
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                ),
+                              ),
+                              trailing: IconButton(
+                                icon: const Icon(
+                                  Icons.delete,
+                                  color: Colors.redAccent,
+                                ),
+                                onPressed: () => deletePatient(doc.id),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget field(String label, TextEditingController controller) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: TextField(
+        controller: controller,
+        style: const TextStyle(color: Colors.white),
+        decoration: inputDecoration(label),
+      ),
+    );
+  }
+
+  InputDecoration inputDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: Colors.white70),
+      filled: true,
+      fillColor: const Color(0xFF181818),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: Colors.white24),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: Colors.redAccent),
+        borderRadius: BorderRadius.circular(12),
       ),
     );
   }

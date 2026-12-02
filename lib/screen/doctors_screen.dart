@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class DoctorsScreen extends StatefulWidget {
   const DoctorsScreen({super.key});
@@ -8,178 +9,230 @@ class DoctorsScreen extends StatefulWidget {
 }
 
 class _DoctorsScreenState extends State<DoctorsScreen> {
-  final searchController = TextEditingController();
+  final nameController = TextEditingController();
+  final specializationController = TextEditingController();
+  final emailController = TextEditingController();
+  final phoneController = TextEditingController();
 
-  final List<Map<String, String>> doctors = [
-    {
-      'name': 'Dr. Amit Sharma',
-      'id': 'D001',
-      'specialization': 'Cardiologist',
-      'phone': '9876543210',
-    },
-    {
-      'name': 'Dr. Priya Singh',
-      'id': 'D002',
-      'specialization': 'Dermatologist',
-      'phone': '9876543211',
-    },
-    {
-      'name': 'Dr. Rahul Verma',
-      'id': 'D003',
-      'specialization': 'Neurologist',
-      'phone': '9876543212',
-    },
-  ];
+  String department = 'Cardiology';
+
+  final CollectionReference doctors =
+      FirebaseFirestore.instance.collection('doctors');
+
+  Future<void> addDoctor() async {
+    if (nameController.text.trim().isEmpty ||
+        specializationController.text.trim().isEmpty ||
+        emailController.text.trim().isEmpty ||
+        phoneController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Fill all fields')),
+      );
+      return;
+    }
+
+    try {
+      await doctors.add({
+        'name': nameController.text.trim(),
+        'specialization': specializationController.text.trim(),
+        'email': emailController.text.trim(),
+        'phone': phoneController.text.trim(),
+        'department': department,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      nameController.clear();
+      specializationController.clear();
+      emailController.clear();
+      phoneController.clear();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Doctor added successfully')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
+  }
+
+  Future<void> deleteDoctor(String id) async {
+    await doctors.doc(id).delete();
+  }
 
   @override
   void dispose() {
-    searchController.dispose();
+    nameController.dispose();
+    specializationController.dispose();
+    emailController.dispose();
+    phoneController.dispose();
     super.dispose();
-  }
-
-  void addDoctor() {
-    final nameController = TextEditingController();
-    final specializationController = TextEditingController();
-    final phoneController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: const Color(0xFF151515),
-          title: const Text('Add New Doctor'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameController,
-                  decoration: const InputDecoration(labelText: 'Doctor Name'),
-                ),
-                TextField(
-                  controller: specializationController,
-                  decoration: const InputDecoration(
-                    labelText: 'Specialization',
-                  ),
-                ),
-                TextField(
-                  controller: phoneController,
-                  keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'Phone Number'),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (nameController.text.trim().isEmpty ||
-                    specializationController.text.trim().isEmpty ||
-                    phoneController.text.trim().isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Please fill all fields')),
-                  );
-                  return;
-                }
-
-                setState(() {
-                  doctors.add({
-                    'name': nameController.text.trim(),
-                    'id': 'D${(doctors.length + 1).toString().padLeft(3, '0')}',
-                    'specialization': specializationController.text.trim(),
-                    'phone': phoneController.text.trim(),
-                  });
-                });
-
-                Navigator.pop(dialogContext);
-                nameController.dispose();
-                specializationController.dispose();
-                phoneController.dispose();
-              },
-              child: const Text('Save Doctor'),
-            ),
-          ],
-        );
-      },
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final filteredDoctors = doctors.where((doctor) {
-      final query = searchController.text.toLowerCase();
-
-      return doctor['name']!.toLowerCase().contains(query) ||
-          doctor['specialization']!.toLowerCase().contains(query);
-    }).toList();
-
     return Scaffold(
+      backgroundColor: const Color(0xFF080808),
       appBar: AppBar(
         title: const Text('Doctors'),
-        backgroundColor: const Color(0xFF151515),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: addDoctor,
-        backgroundColor: const Color(0xFFE50914),
-        icon: const Icon(Icons.person_add),
-        label: const Text('Add Doctor'),
+        backgroundColor: const Color(0xFF080808),
+        foregroundColor: Colors.white,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
+        child: ListView(
           children: [
-            TextField(
-              controller: searchController,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                hintText: 'Search doctor or specialization',
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+            field('Doctor Name', nameController),
+            field('Specialization', specializationController),
+            field('Email', emailController),
+            field('Phone', phoneController),
+
+            DropdownButtonFormField<String>(
+              initialValue: department,
+              dropdownColor: const Color(0xFF222222),
+              style: const TextStyle(color: Colors.white),
+              decoration: decoration('Department'),
+              items: [
+                'Cardiology',
+                'Neurology',
+                'Orthopedics',
+                'General Medicine',
+                'Pediatrics',
+                'Emergency',
+                'Dermatology',
+                'Other'
+              ].map((d) {
+                return DropdownMenuItem(
+                  value: d,
+                  child: Text(d),
+                );
+              }).toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() {
+                    department = value;
+                  });
+                }
+              },
+            ),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: addDoctor,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.all(16),
+              ),
+              child: const Text('Add Doctor'),
+            ),
+
+            const SizedBox(height: 25),
+
+            const Text(
+              'Doctor Records',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 18),
-            Expanded(
-              child: filteredDoctors.isEmpty
-                  ? const Center(child: Text('No doctors found'))
-                  : ListView.builder(
-                      itemCount: filteredDoctors.length,
-                      itemBuilder: (context, index) {
-                        final doctor = filteredDoctors[index];
 
-                        return Card(
-                          color: const Color(0xFF151515),
-                          margin: const EdgeInsets.only(bottom: 12),
-                          child: ListTile(
-                            leading: const CircleAvatar(
-                              backgroundColor: Color(0xFFE50914),
-                              child: Icon(
-                                Icons.medical_services,
-                                color: Colors.white,
-                              ),
-                            ),
-                            title: Text(
-                              doctor['name']!,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            subtitle: Text(
-                              'ID: ${doctor['id']}\n${doctor['specialization']}\nPhone: ${doctor['phone']}',
-                            ),
-                            isThreeLine: true,
+            const SizedBox(height: 10),
+
+            StreamBuilder<QuerySnapshot>(
+              stream: doctors.orderBy(
+                'createdAt',
+                descending: true,
+              ).snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Text(
+                    'Error: ${snapshot.error}',
+                    style: const TextStyle(color: Colors.red),
+                  );
+                }
+
+                if (snapshot.connectionState ==
+                    ConnectionState.waiting) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+
+                final data = snapshot.data!.docs;
+
+                if (data.isEmpty) {
+                  return const Text(
+                    'No doctors added',
+                    style: TextStyle(color: Colors.white70),
+                  );
+                }
+
+                return Column(
+                  children: data.map((doc) {
+                    final doctor =
+                        doc.data() as Map<String, dynamic>;
+
+                    return Card(
+                      color: const Color(0xFF181818),
+                      child: ListTile(
+                        title: Text(
+                          doctor['name'] ?? '',
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        subtitle: Text(
+                          '${doctor['specialization']} | ${doctor['department']} | ${doctor['phone']}',
+                          style: const TextStyle(
+                            color: Colors.white70,
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(
+                            Icons.delete,
+                            color: Colors.redAccent,
+                          ),
+                          onPressed: () => deleteDoctor(doc.id),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget field(String label, TextEditingController controller) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: TextField(
+        controller: controller,
+        style: const TextStyle(color: Colors.white),
+        decoration: decoration(label),
+      )
+    );
+  }
+
+  InputDecoration decoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: Colors.white70),
+      filled: true,
+      fillColor: const Color(0xFF181818),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: Colors.white24),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: Colors.redAccent),
+        borderRadius: BorderRadius.circular(12),
       ),
     );
   }

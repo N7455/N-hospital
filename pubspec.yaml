@@ -11,16 +11,27 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+
   cupertino_icons: ^1.0.8
+
+  # Firebase
   firebase_core: ^5.1.0
   firebase_auth: ^7.0.1
+  cloud_firestore: ^7.1.0
+  firebase_storage: ^14.0.1
+
+  # File Handling
+  file_picker: ^13.4.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
 
+# App Icon Configuration
 flutter_launcher_icons:
   android: true
   ios: true
@@ -28,7 +39,9 @@ flutter_launcher_icons:
   adaptive_icon_background: "#080808"
   adaptive_icon_foreground: "assets/n_hospital_icon.png"
 
+# Flutter Configuration
 flutter:
   uses-material-design: true
+
   assets:
     - assets/
